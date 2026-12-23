@@ -228,6 +228,33 @@ dialog.access-dialog::backdrop { backdrop-filter: blur(5px); }
 .access-dialog .form-field { gap: .4rem; }
 .access-dialog input { min-height: 48px; }
 .access-dialog .primary { width: 100%; min-height: 45px; }
+
+.menu-edge { display: contents; }
+.storage-control { align-items: center; }
+.storage-control .icon { margin-top: 0; }
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .layout { display: block; padding-left: 16px; }
+  .menu-edge {
+    display: block; position: fixed; inset: 0 auto 0 0; z-index: 5;
+    width: 16px; background: #41132e;
+  }
+  .menu-edge::after {
+    content: ""; position: absolute; top: 50%; left: 3px;
+    width: 6px; height: 6px; border: solid #ffd2e1; border-width: 2px 2px 0 0;
+    transform: rotate(45deg); pointer-events: none;
+  }
+  .menu-edge .sidebar {
+    position: absolute; inset: 0 auto 0 0; z-index: 1;
+    height: 100%; width: 248px; overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-100%); transition: transform .2s ease .12s, box-shadow .2s ease .12s;
+  }
+  .menu-edge:is(:hover, :has(:focus-visible)) .sidebar {
+    transform: translateX(0); box-shadow: 6px 0 22px #30122926; transition-delay: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-edge .sidebar { transition: none; }
+  }
+}
 </style>
   <title>Suryatokoku Broadcast V2</title>
 </head>
@@ -258,6 +285,7 @@ dialog.access-dialog::backdrop { backdrop-filter: blur(5px); }
   <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
 </svg>
   <div class="layout">
+    <div class="menu-edge">
     <aside class="sidebar">
       <a class="brand" href="#dashboard">
         <img width="43" height="43" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiNmZmQ1ZGYiLz4KICA8cGF0aCBkPSJNMjQgOXY1bS05LTMgMi41IDQuNU0zMyAxMWwtMi41IDQuNSIgc3Ryb2tlPSIjOWUyYTU4IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xNCAyM2ExMCAxMCAwIDAgMSAyMCAwIiBmaWxsPSIjZjE5YTc1Ii8+CiAgPHBhdGggZD0iTTEzIDIyaDIybDIgMTRIMTFsMi0xNFoiIGZpbGw9IiM4NTIzNDQiIHN0cm9rZT0iIzg1MjM0NCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTIwIDI2djFhNCA0IDAgMCAwIDggMHYtMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkNWRmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" alt="">
@@ -270,9 +298,10 @@ dialog.access-dialog::backdrop { backdrop-filter: blur(5px); }
       </nav>
       <button type="button" class="side-note storage-control" id="storageControl" data-action="storage">
         <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
-        <span><strong id="storageTitle">Penyimpanan</strong><span id="storageDescription">Memuat…</span></span>
+        <span><strong id="storageTitle">Pengaturan akun</strong></span>
       </button>
     </aside>
+    </div>
     <div class="main-area">
       <header class="topbar">
         <span class="topbar-title" id="currentPage">Ringkasan</span>
@@ -1895,9 +1924,7 @@ const localRepository = {
 };
 
 function updateStorageLabel() {
-  document.getElementById("storageTitle").textContent = cloud ? "Supabase terhubung" : "Masuk ke dashboard";
-  document.getElementById("storageDescription").textContent = cloud ? "Data tersimpan di Supabase." :
-    (repository ? "Saat ini memakai browser." : "Pengaturan database");
+  document.getElementById("storageTitle").textContent = cloud ? "Pengaturan akun" : "Masuk ke dashboard";
 }
 
 function showStorage() {
@@ -1940,7 +1967,7 @@ async function connectCloud(form) {
     Object.assign(state, { visibleCustomers: customerBatchSize, search: "", generation: "", status: "" });
     dialog.close();
     render();
-    announce("Supabase terhubung. Data baru akan disimpan di Supabase.");
+    announce("Berhasil masuk ke dashboard.");
   } catch (error) {
     if (repository !== previous) {
       cloud = null;
